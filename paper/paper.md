@@ -1,5 +1,5 @@
 ---
-title: 'PyMPFIT: Multipole Moment-based Partial Charge Assignment'
+title: 'PyMPFIT: Distributed Multipole Moment-based Partial Charge Assignment'
 tags:
   - Python
 authors:
@@ -13,7 +13,7 @@ authors:
     orcid: 0000-0002-9211-1108
     affiliation: 1
 affiliations:
-  - name: Georgia Institute of Technology, College of Chemistry and Biochemistry, Atlanta, GA, United States
+  - name: Georgia Institute of Technology, School of Chemistry and Biochemistry, Atlanta, GA, United States
     index: 1
 date: 3 February 2026
 bibliography: paper.bib
@@ -34,13 +34,13 @@ open-source software support remains limited. `pympfit` addresses this gap by pr
 
 # State of the field
 
-Modern molecular simulation software depend on generating partial charges to compute inescapable Coulomb charge-charge interactions, resulting in a rich and diverse ecosystem of tools across methods. For instance, ESP-based methods remain widely used due to significant open-source software support: OpenFF-Recharge [@simonboothroyd_openforcefieldopenff-recharge_2023], PsiRESP [@wang_psiresp_2022], PyRESP [@zhao_pyresp_2022], and a standalone Python RESP package [@alenaizan_python_2020]. Alternatively, population analyses (e.g., Mulliken charges [@mulliken_electronic_1955]) and semi-empirical methods (e.g., [@gasteiger_iterative_1980; @jakalian_fast_2000]) are well supported by open-source software [@oboyle_open_2011]. More recently, graph neural network (GNN)-based charge assignment tools have garnered interest due to their scalability [@wang_espalomacharge_2024; @adams_graph_2025; @lehner_dash_2023].
+Modern molecular simulation software depend on generating partial charges to compute Coulomb charge-charge interactions, resulting in a rich and diverse ecosystem of tools across methods. For instance, ESP-based methods remain widely used due to significant open-source software support: OpenFF-Recharge [@simonboothroyd_openforcefieldopenff-recharge_2023], PsiRESP [@wang_psiresp_2022], PyRESP [@zhao_pyresp_2022], and a standalone Python RESP package [@alenaizan_python_2020]. Alternatively, population analyses (e.g., Mulliken charges [@mulliken_electronic_1955]) and semi-empirical methods (e.g., [@gasteiger_iterative_1980; @jakalian_fast_2000]) are well supported by open-source software [@oboyle_open_2011]. More recently, graph neural network (GNN)-based charge assignment tools have garnered interest due to their scalability [@wang_espalomacharge_2024; @adams_graph_2025; @lehner_dash_2023].
 
 In contrast, software support for multipole moment-based charge fitting methods remains sparse despite widespread usage and interest of `psi4/gdma` and MPFIT. Related approaches, such as MBIS charges [@mikkelsen_minimal_2025], are typically supported by modern QM packages, including Psi4 [@parrish_psi4_2017] and Multiwfn [@lu_multiwfn_2012]. Specialized force field packages, such as AMOEBA's Poltype 2 [@walker_automation_2022] offer multipole-based charge fitting, albeit tightly coupled to specific force field specifications. `pympfit` widely adopts the Open Force Field philosophy on "modern, open, extensible, and sustainable" software infrastructure for point charge fitting and parameterization.  
 
 # Software design
 
-`pympfit` originated as a fork of OpenFF-Recharge [@parmar_shehan807openff-pympfit-fork_2026], inheriting Open Force Field class hierarchy, design patterns for modular and widely tested codebases. The package comprises of four layers: (1) `gdma`, a `psi4` interface to generate Jinja2-templated GDMA inputs for automated molecular multipole moment generation; (2) `storage`, implemented for an SQLite backend for persistent data across molecules and multiple conformers; (3) `mpfit`, carrying a class of solvers (e.g., singular value decomposition, nonlinear constrained optimization); and (4) `optimize`, a layer to store `ObjectiveTerm` classes for handover of objective functions for advanced algorithms, such as Bayesian virtual site fitting conducted in `pyro`.  
+`pympfit` originated as a fork of OpenFF-Recharge [@parmar_shehan807openff-pympfit-fork_2026], inheriting Open Force Field class hierarchy, design patterns for modular and widely tested codebases. The package comprises of four layers: (1) `gdma`, which drives Anthony Stone's GDMA program [@stone_distributed_1981] through its Psi4 interface to generate Jinja2-templated inputs for automated molecular multipole moment generation; (2) `storage`, implemented for an SQLite backend for persistent data across molecules and multiple conformers; (3) `mpfit`, carrying a class of solvers (e.g., singular value decomposition, nonlinear constrained optimization); and (4) `optimize`, a layer to store `ObjectiveTerm` classes for handover of objective functions for advanced algorithms, such as Bayesian virtual site fitting conducted in `pyro`.  
 
   ![`pympfit` software design consisting of four distinct layers preceding OpenFF-standardized output \label{fig:software_design}](figures/software_design.png)
 
