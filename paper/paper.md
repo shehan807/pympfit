@@ -2,6 +2,12 @@
 title: 'PyMPFIT: Distributed Multipole Moment-based Partial Charge Assignment'
 tags:
   - Python
+  - computational chemistry
+  - molecular dynamics
+  - force fields
+  - partial charges
+  - electrostatic potential
+  - cheminformatics
 authors:
   - name: Shehan M. Parmar
     orcid: 0000-0002-2033-0862
@@ -21,7 +27,7 @@ bibliography: paper.bib
 
 # Summary
 
-`pympfit` is a partial atomic charge assignment package based on fitting molecular point charges to distributed multipole moments, computed via either the Gaussian distributed multipole analysis (GDMA) or a minimal basis iterative stockholder (MBIS) partitioning. The software integrates with Psi4 for quantum chemistry calculations and outputs charge parameters compatible with the Open Force Field software ecosystem. `pympfit` provides two fitting approaches: a multi-site singular value decomposition for single molecules, and a constrained nonlinear optimization that enforces equivalence across chemically identical atom types. Furthermore, `pympfit` provides support for flexible Bayesian parameterization of virtual site charges and positions. An SQLite backend stores multipole data, supporting applications such as force field parameterization for high-throughput molecular dynamics or featurization of machine learning interatomic potentials (MLIPs).  
+`pympfit` is a partial atomic charge assignment package based on fitting molecular point charges to distributed multipole moments, computed via either the Gaussian distributed multipole analysis (GDMA) or a minimal basis iterative stockholder (MBIS) partitioning. The software integrates with Psi4 [@parrish_psi4_2017; @smith_psi4_2020] for quantum chemistry calculations and outputs charge parameters compatible with the Open Force Field software ecosystem. `pympfit` provides two fitting approaches: a multi-site singular value decomposition for single molecules, and a constrained nonlinear optimization that enforces equivalence across chemically identical atom types. Furthermore, `pympfit` provides support for flexible Bayesian parameterization of virtual site charges and positions. An SQLite backend stores multipole data, supporting applications such as force field parameterization for high-throughput molecular dynamics or featurization of machine learning interatomic potentials (MLIPs).  
 
 # Statement of need
 
@@ -40,7 +46,7 @@ In contrast, software support for multipole moment-based charge fitting methods 
 
 # Software design
 
-`pympfit` began as a fork of OpenFF-Recharge [@simonboothroyd_openforcefieldopenff-recharge_2023], inheriting its class hierarchy and design patterns for a modular, well-tested codebase. The package comprises four layers: (1) `gdma`, which drives Anthony Stone's GDMA program [@stone_distributed_1981] through its Psi4 interface to generate Jinja2-templated inputs for automated molecular multipole moment generation; (2) `storage`, an SQLite backend for persistent data across molecules and conformers; (3) `mpfit`, carrying a class of solvers (e.g., singular value decomposition, nonlinear constrained optimization); and (4) `optimize`, a layer to store `ObjectiveTerm` classes for handover of objective functions for advanced algorithms, such as Bayesian virtual site fitting conducted in `pyro`. A parallel `mbis` interface drives Psi4's native MBIS partitioning, so both GDMA and MBIS records flow through the same `storage` and `mpfit` layers; MBIS monopoles can also be returned directly via `extract_mbis_charges`.  
+`pympfit` began as a fork of OpenFF-Recharge [@simonboothroyd_openforcefieldopenff-recharge_2023], inheriting its class hierarchy and design patterns for a modular, well-tested codebase. The package comprises four layers (\autoref{fig:software_design}): (1) `gdma`, which drives Anthony Stone's GDMA program [@stone_distributed_1981] through its Psi4 interface to generate Jinja2-templated inputs for automated molecular multipole moment generation; (2) `storage`, an SQLite backend for persistent data across molecules and conformers; (3) `mpfit`, carrying a class of solvers (e.g., singular value decomposition, nonlinear constrained optimization); and (4) `optimize`, a layer to store `ObjectiveTerm` classes for handover of objective functions for advanced algorithms, such as Bayesian virtual site fitting conducted in `pyro`. A parallel `mbis` interface drives Psi4's native MBIS partitioning, so both GDMA and MBIS records flow through the same `storage` and `mpfit` layers; MBIS monopoles can also be returned directly via `extract_mbis_charges`.  
 
   ![`pympfit` software design consisting of four distinct layers preceding OpenFF-standardized output \label{fig:software_design}](figures/software_design.png)
 
@@ -52,7 +58,7 @@ Whereas OpenFF-Recharge targets ESP-based (e.g., RESP) charges, `pympfit` hard-f
 
 # AI usage disclosure
 
-Claude Code (claude-opus-4-5-20251101) assisted with boilerplate documentation, code refactoring, and manuscript revisions and grammar proofing. No generative AI was used for the core MPFIT algorithm or design patterns inherited from openff-recharge. All AI-generated content was critically reviewed, edited, and verified by the authors for technical accuracy.
+Claude Code (Anthropic), using Claude Opus 4.5 and 4.8 models, assisted with boilerplate documentation, code refactoring, and manuscript revisions and grammar proofing. No generative AI was used for the core MPFIT algorithm or design patterns inherited from openff-recharge. All AI-generated content was critically reviewed, edited, and verified by the authors for technical accuracy.
 
 # Acknowledgements
 
