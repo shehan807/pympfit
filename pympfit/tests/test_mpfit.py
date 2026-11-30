@@ -197,6 +197,41 @@ def test_generate_mpfit_charge_parameter_with_vsite(meoh_gdma_sto3g):
     assert np.isclose(total_charge, 0.0, atol=1e-6)
 
 
+def test_generate_constrained_mpfit_charge_parameter(meoh_gdma_sto3g):
+    """Constrained fit equivalences symmetric atoms and conserves charge.
+
+    Methanol's three methyl hydrogens are topologically equivalent, so the
+    within-molecule symmetry constraint must assign them a single shared
+    charge, and the full set must sum to the molecule's formal charge.
+    """
+    from pympfit import (
+        ConstrainedSciPySolver,
+        generate_constrained_mpfit_charge_parameter,
+    )
+
+    # Build the molecule from the record's tagged SMILES so atom ordering
+    # matches the stored multipoles: C(0) O(1) H(2) H(3) H(4) H_hydroxyl(5).
+    molecule = Molecule.from_mapped_smiles(meoh_gdma_sto3g.tagged_smiles)
+
+    [parameter] = generate_constrained_mpfit_charge_parameter(
+        [meoh_gdma_sto3g], [molecule], solver=ConstrainedSciPySolver()
+    )
+
+    charges = np.array(parameter.value)
+    assert len(charges) == molecule.n_atoms
+
+    # The three methyl hydrogens (indices 2, 3, 4) must share one charge.
+    methyl_h = charges[[2, 3, 4]]
+    assert np.allclose(methyl_h, methyl_h[0], atol=1e-6), (
+        f"methyl hydrogens not equivalenced: {methyl_h}"
+    )
+
+    # Charges must conserve the molecule's formal charge (neutral methanol),
+    # to within the constrained optimizer's convergence tolerance.
+    formal_charge = molecule.total_charge.m_as(unit.elementary_charge)
+    assert np.isclose(charges.sum(), formal_charge, atol=1e-5)
+
+
 DATA_DIR_FL = Path(__file__).parent / "data" / "esp"
 GDMA_DIR_FL = Path(__file__).parent / "data" / "gdma"
 
