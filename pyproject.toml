@@ -16,10 +16,21 @@ license = "MIT"
 license-files = ["LICENSE"]
 # See https://pypi.org/classifiers/
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "numpy",
     "openff-recharge>=0.5.0",
     "openff-utilities",
     "scipy>=1.7",
@@ -28,12 +39,21 @@ dependencies = [
 [project.urls]
 "Source" = "https://github.com/shehan807/pympfit"
 "Documentation" = "https://pympfit.readthedocs.io/"
+"Issues" = "https://github.com/shehan807/pympfit/issues"
+"Changelog" = "https://github.com/shehan807/pympfit/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "pytest-xdist>=3.0",
+]
+bayesian = [
+    "pyro-ppl",
+    "torch",
+    "sphericart-torch",
+    "arviz",
+    "matplotlib",
 ]
 
 [tool.setuptools]
