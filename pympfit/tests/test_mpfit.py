@@ -222,9 +222,9 @@ def test_generate_constrained_mpfit_charge_parameter(meoh_gdma_sto3g):
 
     # The three methyl hydrogens (indices 2, 3, 4) must share one charge.
     methyl_h = charges[[2, 3, 4]]
-    assert np.allclose(methyl_h, methyl_h[0], atol=1e-6), (
-        f"methyl hydrogens not equivalenced: {methyl_h}"
-    )
+    assert np.allclose(
+        methyl_h, methyl_h[0], atol=1e-6
+    ), f"methyl hydrogens not equivalenced: {methyl_h}"
 
     # Charges must conserve the molecule's formal charge (neutral methanol),
     # to within the constrained optimizer's convergence tolerance.
