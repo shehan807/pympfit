@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use PyMPFIT in your work, please cite it as below."
+title: "PyMPFIT: Distributed Multipole Moment-based Partial Charge Assignment"
+type: software
+authors:
+  - family-names: Parmar
+    given-names: Shehan M.
+    email: sparmar32@gatech.edu
+    affiliation: "School of Chemistry and Biochemistry, Georgia Institute of Technology"
+license: MIT
+repository-code: "https://github.com/shehan807/pympfit"
+url: "https://pympfit.readthedocs.io/"
+doi: 10.5281/zenodo.20417501
+version: 1.0.0
+date-released: "2026-02-04"
+keywords:
+  - partial charges
+  - distributed multipole analysis
+  - GDMA
+  - MBIS
+  - force field parameterization
+  - computational chemistry

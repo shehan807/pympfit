@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and usage help
+    url: https://github.com/shehan807/pympfit/blob/main/SUPPORT.md
+    about: How to get help with installing or using PyMPFIT.
+  - name: Documentation
+    url: https://pympfit.readthedocs.io/
+    about: Installation guide, tutorials, and API reference.
