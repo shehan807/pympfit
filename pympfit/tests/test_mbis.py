@@ -308,46 +308,54 @@ class TestMultipoleTransform:
         )
         np.testing.assert_allclose(mu_sph, expected, rtol=1e-10)
 
-    def test_cartesian_to_spherical_quadrupole(self):
-        """Test quadrupole transformation consistency.
+    def test_cartesian_to_spherical_matches_solid_harmonics(self):
+        """Forward conversion must reproduce Q_lm = sum_i q_i R_lm(r_i).
 
-        Verifies that Θzz = Q20 directly.
+        Builds raw (non-traceless) Cartesian moments from random point charges
+        and checks the converted spherical multipoles against the regular solid
+        harmonics the MPFIT fit targets
+        (``pympfit.mpfit.core._regular_solid_harmonic``), for every l=2 and l=3
+        component rather than only a round trip.
         """
-        from pympfit.mbis.multipole_transform import cartesian_to_spherical_quadrupole
+        from pympfit.mbis.multipole_transform import (
+            cartesian_to_spherical_octupole,
+            cartesian_to_spherical_quadrupole,
+        )
+        from pympfit.mpfit.core import _regular_solid_harmonic
 
-        # Create a simple traceless quadrupole
-        # Θzz = 2, Θxx = -1, Θyy = -1 (traceless)
-        theta = np.zeros((1, 3, 3))
-        theta[0, 0, 0] = -1.0  # xx
-        theta[0, 1, 1] = -1.0  # yy
-        theta[0, 2, 2] = 2.0  # zz
-        theta[0, 0, 1] = theta[0, 1, 0] = 0.5  # xy
-        theta[0, 0, 2] = theta[0, 2, 0] = 0.3  # xz
-        theta[0, 1, 2] = theta[0, 2, 1] = 0.2  # yz
+        rng = np.random.default_rng(2024)
+        q = rng.uniform(-1.0, 1.0, size=6)
+        r = rng.uniform(-2.0, 2.0, size=(6, 3))
+        x, y, z = r[:, 0], r[:, 1], r[:, 2]
 
-        q_sph = cartesian_to_spherical_quadrupole(theta)
+        # Raw Cartesian moments: M_ab = sum q a b ; M_abc = sum q a b c.
+        m2 = np.einsum("i,ia,ib->ab", q, r, r)[None]
+        m3 = np.einsum("i,ia,ib,ic->abc", q, r, r, r)[None]
 
-        # Q20 = Θzz = 2.0
-        assert np.isclose(q_sph[0, 0], 2.0, rtol=1e-10)
+        def ref(l, m, cs):
+            return q @ _regular_solid_harmonic(l, m, cs, x, y, z)
 
-        # Check Q22c = (Θxx - Θyy) / √3 = (-1 - (-1)) / √3 = 0
-        assert np.isclose(q_sph[0, 3], 0.0, rtol=1e-10)
+        expected_quad = np.array(
+            [ref(2, 0, 0), ref(2, 1, 0), ref(2, 1, 1), ref(2, 2, 0), ref(2, 2, 1)]
+        )
+        expected_octo = np.array(
+            [
+                ref(3, 0, 0),
+                ref(3, 1, 0),
+                ref(3, 1, 1),
+                ref(3, 2, 0),
+                ref(3, 2, 1),
+                ref(3, 3, 0),
+                ref(3, 3, 1),
+            ]
+        )
 
-    def test_cartesian_to_spherical_octupole(self):
-        """Test octupole transformation consistency.
-
-        Verifies that Ωzzz = Q30 directly.
-        """
-        from pympfit.mbis.multipole_transform import cartesian_to_spherical_octupole
-
-        # Create a simple octupole with Ωzzz = 5.0
-        omega = np.zeros((1, 3, 3, 3))
-        omega[0, 2, 2, 2] = 5.0  # zzz
-
-        o_sph = cartesian_to_spherical_octupole(omega)
-
-        # Q30 = Ωzzz = 5.0
-        assert np.isclose(o_sph[0, 0], 5.0, rtol=1e-10)
+        np.testing.assert_allclose(
+            cartesian_to_spherical_quadrupole(m2)[0], expected_quad, atol=1e-12
+        )
+        np.testing.assert_allclose(
+            cartesian_to_spherical_octupole(m3)[0], expected_octo, atol=1e-12
+        )
 
     def test_cartesian_to_spherical_multipoles_combined(self):
         """Test combined multipole transformation produces correct shape."""

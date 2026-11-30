@@ -58,15 +58,17 @@ def cartesian_to_spherical_dipole(
 def cartesian_to_spherical_quadrupole(
     theta: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Convert Cartesian quadrupole to spherical harmonics.
+    """Convert a raw Cartesian quadrupole to real spherical harmonics.
 
-    The transformation inverts:
-        Theta_xx = -1/2 Q20 + 1/2 sqrt(3) Q22c
-        Theta_yy = -1/2 Q20 - 1/2 sqrt(3) Q22c
-        Theta_zz = Q20
-        Theta_xy = 1/(2*sqrt(3)) Q22s
-        Theta_xz = 1/(2*sqrt(3)) Q21c
-        Theta_yz = 1/(2*sqrt(3)) Q21s
+    Takes the raw (non-traceless) Cartesian second moment ``M_ab = sum q a b``
+    reported by Psi4 MBIS and returns the real regular solid harmonic
+    multipoles ``Q_lm = sum q R_lm(r)`` (Stone convention), matching the
+    ``_regular_solid_harmonic`` basis the fit targets:
+        Q20  = M_zz - (M_xx + M_yy) / 2
+        Q21c = sqrt(3) M_xz
+        Q21s = sqrt(3) M_yz
+        Q22c = (sqrt(3) / 2) (M_xx - M_yy)
+        Q22s = sqrt(3) M_xy
 
     Parameters
     ----------
@@ -92,23 +94,20 @@ def cartesian_to_spherical_quadrupole(
         xz = theta[i, 0, 2]
         yz = theta[i, 1, 2]
 
-        # Q20 = Theta_zz
-        spherical[i, 0] = zz
+        # Q20 = M_zz - (M_xx + M_yy) / 2
+        spherical[i, 0] = zz - 0.5 * (xx + yy)
 
-        # Theta_xz = 1/(2*sqrt(3)) Q21c  =>  Q21c = 2*sqrt(3) * Theta_xz
-        spherical[i, 1] = 2.0 * sqrt3 * xz
+        # Q21c = sqrt(3) M_xz
+        spherical[i, 1] = sqrt3 * xz
 
-        # Theta_yz = 1/(2*sqrt(3)) Q21s  =>  Q21s = 2*sqrt(3) * Theta_yz
-        spherical[i, 2] = 2.0 * sqrt3 * yz
+        # Q21s = sqrt(3) M_yz
+        spherical[i, 2] = sqrt3 * yz
 
-        # From Theta_xx = -1/2 Q20 + 1/2 sqrt(3) Q22c
-        # and  Theta_yy = -1/2 Q20 - 1/2 sqrt(3) Q22c
-        # => Theta_xx - Theta_yy = sqrt(3) Q22c
-        # => Q22c = (Theta_xx - Theta_yy) / sqrt(3)
-        spherical[i, 3] = (xx - yy) / sqrt3
+        # Q22c = (sqrt(3) / 2) (M_xx - M_yy)
+        spherical[i, 3] = (sqrt3 / 2.0) * (xx - yy)
 
-        # Theta_xy = 1/(2*sqrt(3)) Q22s  =>  Q22s = 2*sqrt(3) * Theta_xy
-        spherical[i, 4] = 2.0 * sqrt3 * xy
+        # Q22s = sqrt(3) M_xy
+        spherical[i, 4] = sqrt3 * xy
 
     return spherical
 
@@ -116,19 +115,18 @@ def cartesian_to_spherical_quadrupole(
 def cartesian_to_spherical_octupole(
     omega: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Convert Cartesian octupole to spherical harmonics.
+    """Convert a raw Cartesian octupole to real spherical harmonics.
 
-    The transformation inverts the relationships:
-        Omega_xxx = sqrt(5/8) Q33c - sqrt(3/8) Q31c
-        Omega_xxy = sqrt(5/8) Q33s - sqrt(1/24) Q31s
-        Omega_xyy = -sqrt(5/8) Q33c - sqrt(1/24) Q31c
-        Omega_yyy = -sqrt(5/8) Q33s - sqrt(3/8) Q31s
-        Omega_xxz = sqrt(5/12) Q32c - 1/2 Q30
-        Omega_xyz = sqrt(5/12) Q32s
-        Omega_yyz = -sqrt(5/12) Q32c - 1/2 Q30
-        Omega_xzz = sqrt(2/3) Q31c
-        Omega_yzz = sqrt(2/3) Q31s
-        Omega_zzz = Q30
+    Takes the raw (non-traceless) Cartesian third moment ``M_abc = sum q a b c``
+    reported by Psi4 MBIS and returns the real regular solid harmonic
+    multipoles ``Q_lm = sum q R_lm(r)`` (Stone convention):
+        Q30  = M_zzz - (3/2) (M_xxz + M_yyz)
+        Q31c = sqrt(6)/4 (4 M_xzz - M_xxx - M_xyy)
+        Q31s = sqrt(6)/4 (4 M_yzz - M_xxy - M_yyy)
+        Q32c = sqrt(15)/2 (M_xxz - M_yyz)
+        Q32s = sqrt(15) M_xyz
+        Q33c = sqrt(10)/4 (M_xxx - 3 M_xyy)
+        Q33s = sqrt(10)/4 (3 M_xxy - M_yyy)
 
     Parameters
     ----------
@@ -144,15 +142,16 @@ def cartesian_to_spherical_octupole(
     n_atoms = omega.shape[0]
     spherical = np.zeros((n_atoms, 7))
 
-    sqrt_2_3 = np.sqrt(2.0 / 3.0)
-    sqrt_5_12 = np.sqrt(5.0 / 12.0)
-    sqrt_5_8 = np.sqrt(5.0 / 8.0)
-    sqrt_3_8 = np.sqrt(3.0 / 8.0)
+    sqrt6 = np.sqrt(6.0)
+    sqrt10 = np.sqrt(10.0)
+    sqrt15 = np.sqrt(15.0)
 
     for i in range(n_atoms):
         # Extract Cartesian components
         xxx = omega[i, 0, 0, 0]
+        xxy = omega[i, 0, 0, 1]
         xxz = omega[i, 0, 0, 2]
+        xyy = omega[i, 0, 1, 1]
         xyz = omega[i, 0, 1, 2]
         xzz = omega[i, 0, 2, 2]
         yyy = omega[i, 1, 1, 1]
@@ -160,38 +159,26 @@ def cartesian_to_spherical_octupole(
         yzz = omega[i, 1, 2, 2]
         zzz = omega[i, 2, 2, 2]
 
-        # Q30 = Omega_zzz
-        q30 = zzz
-        spherical[i, 0] = q30
+        # Q30 = M_zzz - (3/2)(M_xxz + M_yyz)
+        spherical[i, 0] = zzz - 1.5 * (xxz + yyz)
 
-        # Omega_xzz = sqrt(2/3) Q31c  =>  Q31c = Omega_xzz / sqrt(2/3)
-        q31c = xzz / sqrt_2_3
-        spherical[i, 1] = q31c
+        # Q31c = sqrt(6)/4 (4 M_xzz - M_xxx - M_xyy)
+        spherical[i, 1] = (sqrt6 / 4.0) * (4.0 * xzz - xxx - xyy)
 
-        # Omega_yzz = sqrt(2/3) Q31s  =>  Q31s = Omega_yzz / sqrt(2/3)
-        q31s = yzz / sqrt_2_3
-        spherical[i, 2] = q31s
+        # Q31s = sqrt(6)/4 (4 M_yzz - M_xxy - M_yyy)
+        spherical[i, 2] = (sqrt6 / 4.0) * (4.0 * yzz - xxy - yyy)
 
-        # Omega_xxz = sqrt(5/12) Q32c - 1/2 Q30
-        # Omega_yyz = -sqrt(5/12) Q32c - 1/2 Q30
-        # => Omega_xxz - Omega_yyz = 2*sqrt(5/12) Q32c
-        # => Q32c = (Omega_xxz - Omega_yyz) / (2*sqrt(5/12))
-        q32c = (xxz - yyz) / (2.0 * sqrt_5_12)
-        spherical[i, 3] = q32c
+        # Q32c = sqrt(15)/2 (M_xxz - M_yyz)
+        spherical[i, 3] = (sqrt15 / 2.0) * (xxz - yyz)
 
-        # Omega_xyz = sqrt(5/12) Q32s  =>  Q32s = Omega_xyz / sqrt(5/12)
-        q32s = xyz / sqrt_5_12
-        spherical[i, 4] = q32s
+        # Q32s = sqrt(15) M_xyz
+        spherical[i, 4] = sqrt15 * xyz
 
-        # From Omega_xxx = sqrt(5/8) Q33c - sqrt(3/8) Q31c, solve for Q33c:
-        # Q33c = (Omega_xxx + sqrt(3/8) Q31c) / sqrt(5/8)
-        q33c = (xxx + sqrt_3_8 * q31c) / sqrt_5_8
-        spherical[i, 5] = q33c
+        # Q33c = sqrt(10)/4 (M_xxx - 3 M_xyy)
+        spherical[i, 5] = (sqrt10 / 4.0) * (xxx - 3.0 * xyy)
 
-        # From Omega_yyy = -sqrt(5/8) Q33s - sqrt(3/8) Q31s, solve for Q33s:
-        # Q33s = -(Omega_yyy + sqrt(3/8) Q31s) / sqrt(5/8)
-        q33s = -(yyy + sqrt_3_8 * q31s) / sqrt_5_8
-        spherical[i, 6] = q33s
+        # Q33s = sqrt(10)/4 (3 M_xxy - M_yyy)
+        spherical[i, 6] = (sqrt10 / 4.0) * (3.0 * xxy - yyy)
 
     return spherical
 
@@ -288,15 +275,16 @@ def spherical_to_cartesian_dipole(
 def spherical_to_cartesian_quadrupole(
     q_sph: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Convert spherical harmonic quadrupole to Cartesian.
+    """Convert real spherical harmonic quadrupoles to a traceless Cartesian tensor.
 
-    The transformation uses:
-        Theta_xx = -1/2 Q20 + 1/2 sqrt(3) Q22c
-        Theta_yy = -1/2 Q20 - 1/2 sqrt(3) Q22c
-        Theta_zz = Q20
-        Theta_xy = 1/(2*sqrt(3)) Q22s
-        Theta_xz = 1/(2*sqrt(3)) Q21c
-        Theta_yz = 1/(2*sqrt(3)) Q21s
+    Inverse of :func:`cartesian_to_spherical_quadrupole` on the traceless
+    subspace (the trace is not carried by the spherical harmonics):
+        M_zz = (2/3) Q20
+        M_xx = -(1/3) Q20 + (1/sqrt(3)) Q22c
+        M_yy = -(1/3) Q20 - (1/sqrt(3)) Q22c
+        M_xy = Q22s / sqrt(3)
+        M_xz = Q21c / sqrt(3)
+        M_yz = Q21s / sqrt(3)
 
     Parameters
     ----------
@@ -321,23 +309,23 @@ def spherical_to_cartesian_quadrupole(
         q22c = q_sph[i, 3]
         q22s = q_sph[i, 4]
 
-        # Theta_zz = Q20
-        zz = q20
+        # M_zz = (2/3) Q20
+        zz = (2.0 / 3.0) * q20
 
-        # Theta_xz = 1/(2*sqrt(3)) Q21c
-        xz = q21c / (2.0 * sqrt3)
+        # M_xz = Q21c / sqrt(3)
+        xz = q21c / sqrt3
 
-        # Theta_yz = 1/(2*sqrt(3)) Q21s
-        yz = q21s / (2.0 * sqrt3)
+        # M_yz = Q21s / sqrt(3)
+        yz = q21s / sqrt3
 
-        # Theta_xy = 1/(2*sqrt(3)) Q22s
-        xy = q22s / (2.0 * sqrt3)
+        # M_xy = Q22s / sqrt(3)
+        xy = q22s / sqrt3
 
-        # Theta_xx = -1/2 Q20 + 1/2 sqrt(3) Q22c
-        xx = -0.5 * q20 + 0.5 * sqrt3 * q22c
+        # M_xx = -(1/3) Q20 + (1/sqrt(3)) Q22c
+        xx = -(1.0 / 3.0) * q20 + q22c / sqrt3
 
-        # Theta_yy = -1/2 Q20 - 1/2 sqrt(3) Q22c
-        yy = -0.5 * q20 - 0.5 * sqrt3 * q22c
+        # M_yy = -(1/3) Q20 - (1/sqrt(3)) Q22c
+        yy = -(1.0 / 3.0) * q20 - q22c / sqrt3
 
         theta[i, 0, 0] = xx
         theta[i, 1, 1] = yy
@@ -352,19 +340,20 @@ def spherical_to_cartesian_quadrupole(
 def spherical_to_cartesian_octupole(
     o_sph: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Convert spherical harmonic octupole to Cartesian.
+    """Convert real spherical harmonic octupoles to a traceless Cartesian tensor.
 
-    The transformation uses:
-        Omega_xxx = sqrt(5/8) Q33c - sqrt(3/8) Q31c
-        Omega_xxy = sqrt(5/8) Q33s - sqrt(1/24) Q31s
-        Omega_xyy = -sqrt(5/8) Q33c - sqrt(1/24) Q31c
-        Omega_yyy = -sqrt(5/8) Q33s - sqrt(3/8) Q31s
-        Omega_xxz = sqrt(5/12) Q32c - 1/2 Q30
-        Omega_xyz = sqrt(5/12) Q32s
-        Omega_yyz = -sqrt(5/12) Q32c - 1/2 Q30
-        Omega_xzz = sqrt(2/3) Q31c
-        Omega_yzz = sqrt(2/3) Q31s
-        Omega_zzz = Q30
+    Inverse of :func:`cartesian_to_spherical_octupole` on the traceless
+    subspace:
+        M_zzz = (2/5) Q30
+        M_xzz = 4/(5 sqrt(6)) Q31c
+        M_yzz = 4/(5 sqrt(6)) Q31s
+        M_xxz = -(1/5) Q30 + Q32c / sqrt(15)
+        M_yyz = -(1/5) Q30 - Q32c / sqrt(15)
+        M_xyz = Q32s / sqrt(15)
+        M_xxx = -3/(5 sqrt(6)) Q31c + Q33c / sqrt(10)
+        M_yyy = -3/(5 sqrt(6)) Q31s - Q33s / sqrt(10)
+        M_xxy = -1/(5 sqrt(6)) Q31s + Q33s / sqrt(10)
+        M_xyy = -1/(5 sqrt(6)) Q31c - Q33c / sqrt(10)
 
     Parameters
     ----------
@@ -380,11 +369,9 @@ def spherical_to_cartesian_octupole(
     n_atoms = o_sph.shape[0]
     omega = np.zeros((n_atoms, 3, 3, 3))
 
-    sqrt_2_3 = np.sqrt(2.0 / 3.0)
-    sqrt_5_12 = np.sqrt(5.0 / 12.0)
-    sqrt_5_8 = np.sqrt(5.0 / 8.0)
-    sqrt_3_8 = np.sqrt(3.0 / 8.0)
-    sqrt_1_24 = np.sqrt(1.0 / 24.0)
+    sqrt6 = np.sqrt(6.0)
+    sqrt10 = np.sqrt(10.0)
+    sqrt15 = np.sqrt(15.0)
 
     for i in range(n_atoms):
         q30 = o_sph[i, 0]
@@ -395,35 +382,35 @@ def spherical_to_cartesian_octupole(
         q33c = o_sph[i, 5]
         q33s = o_sph[i, 6]
 
-        # Omega_zzz = Q30
-        zzz = q30
+        # M_zzz = (2/5) Q30
+        zzz = (2.0 / 5.0) * q30
 
-        # Omega_xzz = sqrt(2/3) Q31c
-        xzz = sqrt_2_3 * q31c
+        # M_xzz = 4/(5 sqrt(6)) Q31c
+        xzz = (4.0 / (5.0 * sqrt6)) * q31c
 
-        # Omega_yzz = sqrt(2/3) Q31s
-        yzz = sqrt_2_3 * q31s
+        # M_yzz = 4/(5 sqrt(6)) Q31s
+        yzz = (4.0 / (5.0 * sqrt6)) * q31s
 
-        # Omega_xxz = sqrt(5/12) Q32c - 1/2 Q30
-        xxz = sqrt_5_12 * q32c - 0.5 * q30
+        # M_xxz = -(1/5) Q30 + Q32c / sqrt(15)
+        xxz = -(1.0 / 5.0) * q30 + q32c / sqrt15
 
-        # Omega_yyz = -sqrt(5/12) Q32c - 1/2 Q30
-        yyz = -sqrt_5_12 * q32c - 0.5 * q30
+        # M_yyz = -(1/5) Q30 - Q32c / sqrt(15)
+        yyz = -(1.0 / 5.0) * q30 - q32c / sqrt15
 
-        # Omega_xyz = sqrt(5/12) Q32s
-        xyz = sqrt_5_12 * q32s
+        # M_xyz = Q32s / sqrt(15)
+        xyz = q32s / sqrt15
 
-        # Omega_xxx = sqrt(5/8) Q33c - sqrt(3/8) Q31c
-        xxx = sqrt_5_8 * q33c - sqrt_3_8 * q31c
+        # M_xxx = -3/(5 sqrt(6)) Q31c + Q33c / sqrt(10)
+        xxx = -(3.0 / (5.0 * sqrt6)) * q31c + q33c / sqrt10
 
-        # Omega_yyy = -sqrt(5/8) Q33s - sqrt(3/8) Q31s
-        yyy = -sqrt_5_8 * q33s - sqrt_3_8 * q31s
+        # M_yyy = -3/(5 sqrt(6)) Q31s - Q33s / sqrt(10)
+        yyy = -(3.0 / (5.0 * sqrt6)) * q31s - q33s / sqrt10
 
-        # Omega_xxy = sqrt(5/8) Q33s - sqrt(1/24) Q31s
-        xxy = sqrt_5_8 * q33s - sqrt_1_24 * q31s
+        # M_xxy = -1/(5 sqrt(6)) Q31s + Q33s / sqrt(10)
+        xxy = -(1.0 / (5.0 * sqrt6)) * q31s + q33s / sqrt10
 
-        # Omega_xyy = -sqrt(5/8) Q33c - sqrt(1/24) Q31c
-        xyy = -sqrt_5_8 * q33c - sqrt_1_24 * q31c
+        # M_xyy = -1/(5 sqrt(6)) Q31c - Q33c / sqrt(10)
+        xyy = -(1.0 / (5.0 * sqrt6)) * q31c - q33c / sqrt10
 
         # Fill in the symmetric tensor
         omega[i, 0, 0, 0] = xxx
