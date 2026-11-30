@@ -18,6 +18,7 @@ PyMPFIT is a free, open-source software for performing partial atomic charge fit
 
 * Built on open-source libraries: [OpenFF Recharge](https://github.com/openforcefield/openff-recharge), [OpenFF Toolkit](https://github.com/openforcefield/openff-toolkit), and [NumPy](https://numpy.org/)
 * Direct interface to [Psi4](https://psicode.org/) for both [GDMA](https://github.com/psi4/gdma) and native MBIS multipoles, and from wavefunctions stored within [QCFractal](https://github.com/MolSSI/QCFractal) (i.e., [QCArchive](https://qcarchive.molssi.org/))
+* Constrained MBIS (cMBIS) charges that reproduce the molecular dipole exactly
 * Generating multipole moments for multi-conformer molecules
 * An SQLite database backend for efficient high-throughput scaling
 * Bayesian methods ([Pyro](https://pyro.ai/)) for flexible virtual site fitting
@@ -116,6 +117,19 @@ charges = generate_mpfit_charge_parameter([record], MPFITSVDSolver())
 ```
 
 A runnable version is in [`examples/mbis-charges.py`](examples/mbis-charges.py).
+
+### Constrained MBIS (cMBIS)
+
+cMBIS constrains the MBIS atomic charges to reproduce the molecular dipole exactly (Mikkelsen & Jensen, *JCTC* 2025, 21, 1179), where plain MBIS charges tend to overpolarize it. The charges come straight from the generator (this snippet reuses `molecule` and `conformer` from the Quick Example):
+
+```python
+from pympfit import CMBISSettings, generate_cmbis_charge_parameter
+
+cmbis_settings = CMBISSettings(method="pbe0", basis="def2-SVP")
+charges = generate_cmbis_charge_parameter(molecule, conformer, cmbis_settings)
+```
+
+A runnable version is in [`examples/cmbis-charges.py`](examples/cmbis-charges.py).
 
 ## Testing
 
