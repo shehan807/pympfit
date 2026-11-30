@@ -4,6 +4,10 @@ This tutorial walks through fitting partial charges for ethanol using PyMPFIT
 with GDMA and MBIS. The full runnable script is at
 `examples/tutorials/quickstart.py`.
 
+It assumes you have the conda environment from the [installation guide](../installation.rst)
+active. Each step runs a Psi4 QM calculation, so expect the generation steps to take
+a little time (the timings printed below are from a laptop).
+
 # GDMA Multipoles
 ## 1. QM and GDMA Settings
 

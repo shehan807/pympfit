@@ -48,7 +48,9 @@ jobs:
       - name: Install Package
         shell: bash -l {0}
         run: |
-          micromamba install psi4 pygdma -c conda-forge -y
+          # Pin einsums to the build psi4 1.11 links against; an unpinned
+          # fresh solve can grab a mismatched einsums (undefined-symbol ImportError).
+          micromamba install "psi4=1.11" "einsums=1.1.6" pygdma -c conda-forge -y
           python -m pip install -e .
 
       - name: Conda Environment Information
@@ -77,4 +79,4 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage.xml
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: false

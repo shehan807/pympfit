@@ -7,6 +7,8 @@
 [![codecov](https://codecov.io/gh/shehan807/pympfit/branch/main/graph/badge.svg)](https://codecov.io/gh/shehan807/pympfit)
 [![Documentation Status](https://readthedocs.org/projects/pympfit/badge/?version=latest)](https://pympfit.readthedocs.io/en/latest/?badge=latest)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20417501.svg)](https://doi.org/10.5281/zenodo.20417501)
+[![Python versions](https://img.shields.io/pypi/pyversions/pympfit.svg)](https://pypi.org/project/pympfit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [Documentation](https://pympfit.readthedocs.io/) | [PyPI](https://pypi.org/project/pympfit/) | [GitHub](https://github.com/shehan807/pympfit)
 
@@ -37,6 +39,8 @@ conda activate pympfit
 pip install pympfit
 ```
 
+PyMPFIT itself is pure Python, but Psi4 and GDMA are not on PyPI, so set up the conda environment above first. The conda-forge builds cover Linux and macOS (use WSL on Windows).
+
 ### Optional: Bayesian Virtual Site Fitting
 
 ```bash
@@ -54,6 +58,7 @@ pip install -e ".[test]"
 ## Quick Example
 
 ```python
+import numpy as np
 from openff.toolkit import Molecule
 from openff.recharge.utilities.molecule import extract_conformers
 from pympfit import (
@@ -66,7 +71,7 @@ molecule = Molecule.from_smiles("CCO")
 molecule.generate_conformers(n_conformers=1)
 [conformer] = extract_conformers(molecule)
 
-# Compute multipoles via Psi4/GDMA
+# Compute multipoles via Psi4/GDMA (runs a QM calculation; the first call takes a minute or two)
 settings = GDMASettings(method="pbe0", basis="def2-SVP", limit=4)
 coords, multipoles = Psi4GDMAGenerator.generate(
     molecule, conformer, settings, minimize=True
@@ -75,8 +80,6 @@ coords, multipoles = Psi4GDMAGenerator.generate(
 # Fit partial charges to multipoles
 record = MoleculeGDMARecord.from_molecule(molecule, coords, multipoles, settings)
 charges = generate_mpfit_charge_parameter([record], MPFITSVDSolver())
-
-import numpy as np
 
 print(f"MPFIT SMILES         : {charges.smiles}")
 print(f"MPFIT CHARGES        : {np.round(charges.value, 4)}")
@@ -93,7 +96,7 @@ See [`examples/tutorials/quickstart.py`](examples/tutorials/quickstart.py) for m
 
 ### MBIS multipoles
 
-MBIS works the same way. Use the MBIS classes in place of the GDMA ones, then either take the raw MBIS charges directly or refit them with MPFIT:
+MBIS works the same way. Use the MBIS classes in place of the GDMA ones, then either take the raw MBIS charges directly or refit them with MPFIT (this snippet continues from the Quick Example above, reusing `molecule` and `conformer`):
 
 ```python
 from pympfit import (
@@ -113,6 +116,21 @@ charges = generate_mpfit_charge_parameter([record], MPFITSVDSolver())
 ```
 
 A runnable version is in [`examples/mbis-charges.py`](examples/mbis-charges.py).
+
+## Testing
+
+```bash
+pip install -e ".[test]"
+pytest
+```
+
+## Contributing and support
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and [SUPPORT.md](SUPPORT.md) if you have a question or run into a problem.
+
+## Citation
+
+If PyMPFIT is useful in your work, please cite the archived release via its [Zenodo DOI](https://doi.org/10.5281/zenodo.20417501); a JOSS paper is in preparation. A machine-readable [`CITATION.cff`](CITATION.cff) is also provided.
 
 ## License
 

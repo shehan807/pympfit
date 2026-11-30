@@ -8,3 +8,5 @@ API Documentation
    api/gdma
    api/mbis
    api/optimize
+   api/electrostatics
+   api/exceptions
