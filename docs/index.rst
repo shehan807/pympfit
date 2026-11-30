@@ -10,6 +10,7 @@
    :caption: User Guide
    :hidden:
 
+   user_guide
    user_guide/theory
 
 .. toctree::
@@ -18,12 +19,11 @@
 
    API <api>
 
-.. Comment out developer guide for now
-.. .. toctree::
-..    :caption: Development
-..    :hidden:
-..
-..    developer_guide
+.. toctree::
+   :caption: Development
+   :hidden:
+
+   developer_guide
 
 ============
 Introduction
