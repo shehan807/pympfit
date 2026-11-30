@@ -21,13 +21,12 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Chemistry",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "numpy",
     "openff-recharge>=0.5.0",
@@ -106,7 +105,7 @@ default-tag = "1.0.0"
 file = "pympfit/_version.py"
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 output-format = "concise"
 line-length = 88
 exclude = ["pympfit/_version.py"]
