@@ -545,6 +545,7 @@ def cartesian_multipoles_to_flat(
     NDArray[np.float64]
         Flattened Cartesian multipole array of shape (N, n_components).
         Components for each rank are stored in the following order:
+
         - l=0: q (1 component, index 0)
         - l=1: x, y, z (3 components, indices 1-3)
         - l=2: xx, xy, xz, yy, yz, zz (6 components, indices 4-9, traceless)
@@ -637,6 +638,7 @@ def flat_to_cartesian_multipoles(
     multipoles
         Flattened Cartesian multipole array of shape (N, n_components).
         Components for each rank are stored in the following order:
+
         - l=0: q (1 component, index 0)
         - l=1: x, y, z (3 components, indices 1-3)
         - l=2: xx, xy, xz, yy, yz, zz (6 components, indices 4-9)

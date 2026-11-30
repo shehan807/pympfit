@@ -24,6 +24,15 @@ Install
 MBIS multipoles use Psi4's built-in support, so they need no packages beyond the
 ``psi4`` installed above. The GDMA path uses ``pygdma``, which is installed above too.
 
+Verify
+------
+
+Confirm the install works and prints a version:
+
+.. code-block:: bash
+
+   python -c "import pympfit; print(pympfit.__version__)"
+
 Optional: Bayesian Virtual Site Fitting
 ---------------------------------------
 
