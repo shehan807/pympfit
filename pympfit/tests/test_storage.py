@@ -254,3 +254,40 @@ def test_retrieve(tmp_path):
     assert len(records) == 2
     assert records[0].gdma_settings.method == "hf"
     assert records[1].gdma_settings.method == "hf"
+
+
+def test_store_settings_differing_beyond_basis_and_method(tmp_path):
+    """Settings that share a basis and method but differ otherwise both store."""
+    gdma_store = MoleculeGDMAStore(f"{tmp_path}.sqlite")
+    for limit in (2, 4):
+        gdma_store.store(
+            MoleculeGDMARecord(
+                tagged_smiles="[Ar:1]",
+                conformer=np.array([[0.0, 0.0, 0.0]]),
+                multipoles=np.zeros((1, (limit + 1) ** 2)),
+                gdma_settings=GDMASettings(limit=limit),
+            )
+        )
+
+    limits = sorted(r.gdma_settings.limit for r in gdma_store.retrieve())
+    assert limits == [2, 4]
+
+
+def test_mbis_store_keeps_mpfit_radii(tmp_path):
+    """Records that differ only in their MPFIT radii keep their own radii."""
+    from pympfit import MBISSettings
+    from pympfit.mbis.storage import MoleculeMBISRecord, MoleculeMBISStore
+
+    mbis_store = MoleculeMBISStore(f"{tmp_path}.sqlite")
+    for atom_radius in (3.0, 3.5):
+        mbis_store.store(
+            MoleculeMBISRecord(
+                tagged_smiles="[Ar:1]",
+                conformer=np.array([[0.0, 0.0, 0.0]]),
+                multipoles=np.zeros((1, 9)),
+                mbis_settings=MBISSettings(mpfit_atom_radius=atom_radius),
+            )
+        )
+
+    radii = sorted(r.mbis_settings.mpfit_atom_radius for r in mbis_store.retrieve())
+    assert radii == [3.0, 3.5]
