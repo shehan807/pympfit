@@ -194,15 +194,28 @@ def generate_mpfit_charge_parameter(
     if len(unique_smiles) != 1:
         msg = "all multipole records must be generated for the same molecule"
         raise ValueError(msg)
-    if len({record.tagged_smiles for record in multipole_records}) != 1:
-        msg = "all multipole records must share the same atom ordering"
-        raise ValueError(msg)
 
     # The fitted charges are in record atom order, so the parameter must be
-    # built from the record's mapped SMILES rather than a canonical one.
-    molecule = Molecule.from_mapped_smiles(
-        multipole_records[0].tagged_smiles, allow_undefined_stereo=True
-    )
+    # built from the record's mapped SMILES rather than a canonical one, and
+    # every record must use that same order (compared structurally, since the
+    # same order can be written as different SMILES strings).
+    molecules = [
+        Molecule.from_mapped_smiles(record.tagged_smiles, allow_undefined_stereo=True)
+        for record in multipole_records
+    ]
+    atom_orders = {
+        (
+            tuple(atom.atomic_number for atom in molecule.atoms),
+            frozenset(
+                frozenset((b.atom1_index, b.atom2_index)) for b in molecule.bonds
+            ),
+        )
+        for molecule in molecules
+    }
+    if len(atom_orders) != 1:
+        msg = "all multipole records must share the same atom ordering"
+        raise ValueError(msg)
+    molecule = molecules[0]
 
     # Create the charge parameter
     mpfit_parameter = molecule_to_mpfit_library_charge(molecule)

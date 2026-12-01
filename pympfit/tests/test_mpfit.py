@@ -166,6 +166,20 @@ def test_generate_mpfit_charge_parameter_rejects_mixed_atom_order(meoh_gdma_sto3
         generate_mpfit_charge_parameter([meoh_gdma_sto3g, reordered])
 
 
+def test_generate_mpfit_charge_parameter_accepts_equivalent_mapped_smiles(
+    meoh_gdma_sto3g,
+):
+    """The same atom order written as a different SMILES string is accepted."""
+    rewritten = meoh_gdma_sto3g.model_copy(
+        update={"tagged_smiles": "[H:3][C:1]([H:4])([H:5])[O:2][H:6]"}
+    )
+    assert rewritten.tagged_smiles != meoh_gdma_sto3g.tagged_smiles
+
+    expected = generate_mpfit_charge_parameter([meoh_gdma_sto3g])
+    parameter = generate_mpfit_charge_parameter([meoh_gdma_sto3g, rewritten])
+    assert np.allclose(parameter.value, expected.value)
+
+
 class TestGenerateGlobalAtomTypeLabels:
     """Test atom type label generation for symmetry and cross-molecule sharing."""
 
