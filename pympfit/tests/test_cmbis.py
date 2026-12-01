@@ -96,6 +96,43 @@ def test_cmbis_reproduces_molecular_dipole(water_grid):
     assert np.abs(residual).max() < 1e-5
 
 
+def test_cmbis_converges_for_planar_molecule():
+    """Formaldehyde: kappa has no out-of-plane effect, so it must stay bounded.
+
+    The out-of-plane dipole is grid noise that no kappa can remove; the solver
+    must converge on the in-plane part instead of chasing it.
+    """
+    pytest.importorskip("psi4")
+    from openff.recharge.utilities.molecule import extract_conformers
+    from openff.toolkit import Molecule
+
+    from pympfit.cmbis.psi4 import _grid_density
+
+    molecule = Molecule.from_smiles("C=O")
+    molecule.generate_conformers(n_conformers=1)
+    [conformer] = extract_conformers(molecule)
+    settings = CMBISSettings(method="scf", basis="sto-3g")
+
+    atomic_numbers, nuclei, points, weights, density, _, _ = _grid_density(
+        molecule,
+        conformer,
+        settings,
+        minimize=False,
+        n_threads=1,
+        memory=1 * unit.gibibytes,
+    )
+    grid = GridMBIS(atomic_numbers, nuclei, points, weights, density)
+    kappa = grid.solve_dipole_constrained(
+        settings.isa_convergence,
+        settings.isa_max_iter,
+        settings.constraint_convergence,
+        settings.constraint_max_iter,
+    )
+    residual = grid.charges(kappa) @ grid.R - grid.reference_dipole()
+    assert np.abs(residual).max() < 1e-5
+    assert np.linalg.norm(kappa) < 0.1
+
+
 @pytest.mark.slow
 def test_cmbis_reproduces_mikkelsen_dipole_trend():
     """Literature trend (Mikkelsen & Jensen Table 1), on our own geometry.

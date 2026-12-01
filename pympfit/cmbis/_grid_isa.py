@@ -135,10 +135,10 @@ class GridMBIS:
         """Newton-Raphson for kappa so sum_A q_A R_A == reference_dipole.
 
         Shell parameters are held fixed; the analytic Jacobian uses the
-        per-point weighted-mean position (Mikkelsen & Jensen eqs 26-27). The
-        Jacobian is solved with a least-squares (pseudoinverse) step so planar
-        molecules, whose out-of-plane dipole leaves one kappa component
-        undetermined, do not produce a singular system.
+        per-point weighted-mean position (Mikkelsen & Jensen eqs 26-27). For
+        planar molecules kappa has no effect out of the plane, so the step
+        and the convergence test are restricted to the directions kappa can
+        reach; any out-of-plane residual is grid noise and is left alone.
         """
         weighted_density = self.weights * self.density
         for _ in range(max_iter):
@@ -146,8 +146,6 @@ class GridMBIS:
             residual = (
                 self.Z - atom_weights @ weighted_density
             ) @ self.R - reference_dipole
-            if np.abs(residual).max() < tol:
-                return kappa
             mean_position = atom_weights.T @ self.R
             # dq_A/dkappa_j = -integral rho w_A (R_Aj - mean_j)
             dq = -np.einsum(
@@ -156,8 +154,12 @@ class GridMBIS:
                 weighted_density,
                 self.R[:, None, :] - mean_position[None, :, :],
             )
-            step, *_ = np.linalg.lstsq(self.R.T @ dq, residual, rcond=None)
-            kappa = kappa - step
+            u, s, vt = np.linalg.svd(self.R.T @ dq)
+            live = s > 1e-8 * s[0]
+            reachable = u[:, live].T @ residual
+            if np.abs(reachable).max() < tol:
+                return kappa
+            kappa = kappa - vt[live].T @ (reachable / s[live])
         msg = "Dipole-constraint Newton iteration did not converge"
         raise RuntimeError(msg)
 
