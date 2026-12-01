@@ -141,6 +141,17 @@ def test_generate_mpfit_charge_parameter_assigns_to_record_atoms(meoh_gdma_sto3g
     assert parameter.value[1] < 0  # the oxygen
 
 
+@pytest.mark.parametrize("svd_threshold", [None, 1e-2])
+def test_generate_mpfit_charge_parameter_conserves_total_charge(
+    meoh_gdma_sto3g, svd_threshold
+):
+    """The fitted charges sum exactly to the molecule's net charge."""
+    parameter = generate_mpfit_charge_parameter(
+        [meoh_gdma_sto3g], svd_threshold=svd_threshold
+    )
+    assert abs(sum(parameter.value)) < 1e-12
+
+
 def test_generate_mpfit_charge_parameter_rejects_mixed_atom_order(meoh_gdma_sto3g):
     """Averaging records with different atom orders would mix atoms' charges."""
     molecule = Molecule.from_mapped_smiles(meoh_gdma_sto3g.tagged_smiles)

@@ -220,6 +220,12 @@ def generate_mpfit_charge_parameter(
 
     # Average atom charges across conformers
     averaged_atom_charges = np.mean(all_atom_charges, axis=0)
+    if vsite_collection is None:
+        # The fit reproduces the net charge only to ~1e-4 e; spread the
+        # residual evenly so openff-recharge's exact total-charge check passes.
+        total_charge = molecule.total_charge.m_as(unit.elementary_charge)
+        residual = total_charge - averaged_atom_charges.sum()
+        averaged_atom_charges += residual / len(averaged_atom_charges)
     mpfit_parameter.value = averaged_atom_charges.tolist()
 
     # Return tuple only when vsites are present (backward compatible)
