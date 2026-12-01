@@ -12,7 +12,7 @@ import pytest
 from openff.toolkit import Molecule
 from openff.units import unit
 
-from pympfit import GDMASettings
+from pympfit import GDMASettings, MoleculeGDMARecord
 from pympfit.mpfit._mpfit import (
     _generate_dummy_values,
     generate_global_atom_type_labels,
@@ -103,11 +103,11 @@ def test_generate_mpfit_charge_parameter(meoh_gdma_sto3g, n_copies: int):
     try:
         importlib.import_module("openeye.oechem")
 
-        expected_smiles = "[H:1][O:2][C:3]([H:4])([H:5])[H:6]"
+        expected_smiles = "[C:1]([O:2][H:6])([H:3])([H:4])[H:5]"
         expected_charges = [0.33829, -0.53397, -0.04925, -0.02403, -0.04912, 0.31808]
 
     except ModuleNotFoundError:
-        expected_smiles = "[H:1][O:2][C:3]([H:4])([H:5])[H:6]"
+        expected_smiles = "[C:1]([O:2][H:6])([H:3])([H:4])[H:5]"
         expected_charges = [0.33829, -0.53397, -0.04925, -0.02403, -0.04912, 0.31808]
 
     solver = MPFITSVDSolver()
@@ -118,6 +118,66 @@ def test_generate_mpfit_charge_parameter(meoh_gdma_sto3g, n_copies: int):
 
     assert len(parameter.value) == len(expected_charges)
     assert np.allclose(parameter.value, expected_charges, atol=1e-4)
+
+
+def test_generate_mpfit_charge_parameter_assigns_to_record_atoms(meoh_gdma_sto3g):
+    """openff-recharge assigns each fitted charge back to the atom it was fit on.
+
+    The methanol record is in C, O, H order, which differs from canonical order,
+    so a parameter built from canonical SMILES would permute the charges.
+    """
+    from openff.recharge.charges.library import (
+        LibraryChargeCollection,
+        LibraryChargeGenerator,
+    )
+
+    parameter = generate_mpfit_charge_parameter([meoh_gdma_sto3g], MPFITSVDSolver())
+
+    molecule = Molecule.from_mapped_smiles(meoh_gdma_sto3g.tagged_smiles)
+    assigned = LibraryChargeGenerator.generate(
+        molecule, LibraryChargeCollection(parameters=[parameter])
+    )
+    assert np.allclose(assigned.ravel(), parameter.value)
+    assert parameter.value[1] < 0  # the oxygen
+
+
+@pytest.mark.parametrize("svd_threshold", [None, 1e-2])
+def test_generate_mpfit_charge_parameter_conserves_total_charge(
+    meoh_gdma_sto3g, svd_threshold
+):
+    """The fitted charges sum exactly to the molecule's net charge."""
+    parameter = generate_mpfit_charge_parameter(
+        [meoh_gdma_sto3g], svd_threshold=svd_threshold
+    )
+    assert abs(sum(parameter.value)) < 1e-12
+
+
+def test_generate_mpfit_charge_parameter_rejects_mixed_atom_order(meoh_gdma_sto3g):
+    """Averaging records with different atom orders would mix atoms' charges."""
+    molecule = Molecule.from_mapped_smiles(meoh_gdma_sto3g.tagged_smiles)
+    order = [1, 0, 2, 3, 4, 5]
+    reordered = MoleculeGDMARecord.from_molecule(
+        molecule.remap({new: old for old, new in enumerate(order)}),
+        meoh_gdma_sto3g.conformer[order],
+        meoh_gdma_sto3g.multipoles[order],
+        meoh_gdma_sto3g.gdma_settings,
+    )
+    with pytest.raises(ValueError, match="same atom ordering"):
+        generate_mpfit_charge_parameter([meoh_gdma_sto3g, reordered])
+
+
+def test_generate_mpfit_charge_parameter_accepts_equivalent_mapped_smiles(
+    meoh_gdma_sto3g,
+):
+    """The same atom order written as a different SMILES string is accepted."""
+    rewritten = meoh_gdma_sto3g.model_copy(
+        update={"tagged_smiles": "[H:3][C:1]([H:4])([H:5])[O:2][H:6]"}
+    )
+    assert rewritten.tagged_smiles != meoh_gdma_sto3g.tagged_smiles
+
+    expected = generate_mpfit_charge_parameter([meoh_gdma_sto3g])
+    parameter = generate_mpfit_charge_parameter([meoh_gdma_sto3g, rewritten])
+    assert np.allclose(parameter.value, expected.value)
 
 
 class TestGenerateGlobalAtomTypeLabels:

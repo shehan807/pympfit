@@ -4,7 +4,7 @@ import abc
 import math
 from typing import TypeVar
 
-from sqlalchemy import Column, ForeignKey, Integer, PickleType, String, UniqueConstraint
+from sqlalchemy import Column, ForeignKey, Integer, PickleType, String
 from sqlalchemy.orm import Query, Session, declarative_base, relationship
 
 from pympfit.gdma import GDMASettings
@@ -79,7 +79,6 @@ class DBGDMASettings(_UniqueMixin, DBBase):
     """Database representation of GDMASettings."""
 
     __tablename__ = "gdma_settings"
-    __table_args__ = (UniqueConstraint("basis", "method"),)
 
     id = Column(Integer, primary_key=True, index=True)
 

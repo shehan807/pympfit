@@ -142,6 +142,8 @@ class TestPsi4MBISGenerator:
                     "dft_spherical_points": 302,
                     #  purely for testing
                     "max_radial_moment": 2,
+                    "max_moment": 2,
+                    "limit": 2,
                     "mbis_d_convergence": 8,
                     "mbis_radial_points": 75,
                     "mbis_spherical_points": 302,
@@ -192,6 +194,18 @@ class TestPsi4MBISGenerator:
 
         # Check the method is correct
         assert f"energy('{expected_method}'" in input_contents
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"limit": 4, "max_moment": 3, "max_radial_moment": 4},
+            {"limit": 3, "max_moment": 4, "max_radial_moment": 3},
+        ],
+    )
+    def test_settings_reject_inconsistent_moments(self, kwargs):
+        """Moments above max_radial_moment would be read back as zeros."""
+        with pytest.raises(ValueError, match="max_radial_moment"):
+            MBISSettings(**kwargs)
 
     @pytest.mark.parametrize("minimize, n_threads", [(True, 1), (False, 1), (False, 2)])
     def test_generate(self, minimize, n_threads):

@@ -195,9 +195,27 @@ def generate_mpfit_charge_parameter(
         msg = "all multipole records must be generated for the same molecule"
         raise ValueError(msg)
 
-    molecule = Molecule.from_smiles(
-        next(iter(unique_smiles)), allow_undefined_stereo=True
-    )
+    # The fitted charges are in record atom order, so the parameter must be
+    # built from the record's mapped SMILES rather than a canonical one, and
+    # every record must use that same order (compared structurally, since the
+    # same order can be written as different SMILES strings).
+    molecules = [
+        Molecule.from_mapped_smiles(record.tagged_smiles, allow_undefined_stereo=True)
+        for record in multipole_records
+    ]
+    atom_orders = {
+        (
+            tuple(atom.atomic_number for atom in molecule.atoms),
+            frozenset(
+                frozenset((b.atom1_index, b.atom2_index)) for b in molecule.bonds
+            ),
+        )
+        for molecule in molecules
+    }
+    if len(atom_orders) != 1:
+        msg = "all multipole records must share the same atom ordering"
+        raise ValueError(msg)
+    molecule = molecules[0]
 
     # Create the charge parameter
     mpfit_parameter = molecule_to_mpfit_library_charge(molecule)
@@ -215,6 +233,12 @@ def generate_mpfit_charge_parameter(
 
     # Average atom charges across conformers
     averaged_atom_charges = np.mean(all_atom_charges, axis=0)
+    if vsite_collection is None:
+        # The fit reproduces the net charge only to ~1e-4 e; spread the
+        # residual evenly so openff-recharge's exact total-charge check passes.
+        total_charge = molecule.total_charge.m_as(unit.elementary_charge)
+        residual = total_charge - averaged_atom_charges.sum()
+        averaged_atom_charges += residual / len(averaged_atom_charges)
     mpfit_parameter.value = averaged_atom_charges.tolist()
 
     # Return tuple only when vsites are present (backward compatible)

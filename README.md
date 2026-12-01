@@ -89,8 +89,8 @@ print(f"MPFIT CHARGES        : {np.round(charges.value, 4)}")
 Output:
 
 ```
-MPFIT SMILES         : [H:1][O:2][C:3]([H:4])([H:5])[C:6]([H:7])([H:8])[H:9]
-MPFIT CHARGES        : [ 0.34    0.6064 -0.6405 -0.1101 -0.1218 -0.113  -0.1281 -0.1534  0.3205]
+MPFIT SMILES         : [C:1]([C:2]([O:3][H:9])([H:7])[H:8])([H:4])([H:5])[H:6]
+MPFIT CHARGES        : [ 0.3423  0.6075 -0.6408 -0.1108 -0.1225 -0.1137 -0.1285 -0.1539  0.3204]
 ```
 
 See [`examples/tutorials/quickstart.py`](examples/tutorials/quickstart.py) for more.
