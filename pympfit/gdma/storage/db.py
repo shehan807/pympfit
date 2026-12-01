@@ -14,7 +14,7 @@ DBBase = declarative_base()
 _InstanceType = TypeVar("_InstanceType")
 _DBInstanceType = TypeVar("_DBInstanceType")
 
-DB_VERSION = 1
+DB_VERSION = 2
 _DB_FLOAT_PRECISION = 100000.0
 
 
@@ -92,6 +92,11 @@ class DBGDMASettings(_UniqueMixin, DBBase):
     # Radius will be stored as a string representation of the list
     radius = Column(String, nullable=False)
 
+    # MPFIT specific parameters stored as integers
+    mpfit_inner_radius = Column(Integer, nullable=False)
+    mpfit_outer_radius = Column(Integer, nullable=False)
+    mpfit_atom_radius = Column(Integer, nullable=False)
+
     @classmethod
     def _hash(cls, instance: GDMASettings) -> int:
         return hash(
@@ -102,6 +107,9 @@ class DBGDMASettings(_UniqueMixin, DBBase):
                 instance.multipole_units,
                 _float_to_db_int(instance.switch),
                 str(instance.radius),
+                _float_to_db_int(instance.mpfit_inner_radius),
+                _float_to_db_int(instance.mpfit_outer_radius),
+                _float_to_db_int(instance.mpfit_atom_radius),
             )
         )
 
@@ -118,6 +126,18 @@ class DBGDMASettings(_UniqueMixin, DBBase):
             .filter(DBGDMASettings.multipole_units == instance.multipole_units)
             .filter(DBGDMASettings.switch == switch)
             .filter(DBGDMASettings.radius == radius)
+            .filter(
+                DBGDMASettings.mpfit_inner_radius
+                == _float_to_db_int(instance.mpfit_inner_radius)
+            )
+            .filter(
+                DBGDMASettings.mpfit_outer_radius
+                == _float_to_db_int(instance.mpfit_outer_radius)
+            )
+            .filter(
+                DBGDMASettings.mpfit_atom_radius
+                == _float_to_db_int(instance.mpfit_atom_radius)
+            )
         )
 
     @classmethod
@@ -129,6 +149,9 @@ class DBGDMASettings(_UniqueMixin, DBBase):
             multipole_units=instance.multipole_units,
             switch=_float_to_db_int(instance.switch),
             radius=str(instance.radius),
+            mpfit_inner_radius=_float_to_db_int(instance.mpfit_inner_radius),
+            mpfit_outer_radius=_float_to_db_int(instance.mpfit_outer_radius),
+            mpfit_atom_radius=_float_to_db_int(instance.mpfit_atom_radius),
         )
 
     @classmethod
@@ -147,6 +170,9 @@ class DBGDMASettings(_UniqueMixin, DBBase):
             multipole_units=db_instance.multipole_units,
             switch=_db_int_to_float(db_instance.switch),
             radius=radius_list,
+            mpfit_inner_radius=_db_int_to_float(db_instance.mpfit_inner_radius),
+            mpfit_outer_radius=_db_int_to_float(db_instance.mpfit_outer_radius),
+            mpfit_atom_radius=_db_int_to_float(db_instance.mpfit_atom_radius),
         )
 
 

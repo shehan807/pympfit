@@ -291,3 +291,28 @@ def test_mbis_store_keeps_mpfit_radii(tmp_path):
 
     radii = sorted(r.mbis_settings.mpfit_atom_radius for r in mbis_store.retrieve())
     assert radii == [3.0, 3.5]
+
+
+def test_gdma_store_keeps_mpfit_radii(tmp_path):
+    """Non-default MPFIT radii survive a store/retrieve round trip."""
+    gdma_store = MoleculeGDMAStore(f"{tmp_path}.sqlite")
+    for atom_radius in (3.0, 3.5):
+        gdma_store.store(
+            MoleculeGDMARecord(
+                tagged_smiles="[Ar:1]",
+                conformer=np.array([[0.0, 0.0, 0.0]]),
+                multipoles=np.zeros((1, 25)),
+                gdma_settings=GDMASettings(
+                    mpfit_inner_radius=5.0,
+                    mpfit_outer_radius=11.0,
+                    mpfit_atom_radius=atom_radius,
+                ),
+            )
+        )
+
+    records = sorted(
+        gdma_store.retrieve(), key=lambda r: r.gdma_settings.mpfit_atom_radius
+    )
+    assert [r.gdma_settings.mpfit_atom_radius for r in records] == [3.0, 3.5]
+    assert all(r.gdma_settings.mpfit_inner_radius == 5.0 for r in records)
+    assert all(r.gdma_settings.mpfit_outer_radius == 11.0 for r in records)

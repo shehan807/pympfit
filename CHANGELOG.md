@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `extract_mbis_charges()` for raw MBIS charges.
 - Contribution, support, and security guidelines; GitHub issue templates; this changelog.
 
+### Changed
+- The GDMA store now saves the MPFIT fitting radii (`mpfit_inner_radius`,
+  `mpfit_outer_radius`, `mpfit_atom_radius`), which it previously dropped. This bumps
+  the GDMA database version to 2, so stores created with 1.x must be regenerated.
+
 ### Fixed
 - Dropped the obsolete `libint=2.9` pin, which forced an old Psi4 build incompatible
   with current `einsums` and broke `import psi4` on Linux and macOS; corrected the
