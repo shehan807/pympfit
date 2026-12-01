@@ -4,7 +4,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Literal
 
 from openff.units import Quantity, unit
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 if TYPE_CHECKING:
     from openff.recharge.charges.library import LibraryChargeParameter
@@ -106,6 +106,20 @@ class MBISSettings(BaseModel):
             "in MPFIT calculations in Bohr."
         ),
     )
+
+    @model_validator(mode="after")
+    def _validate_moments(self) -> "MBISSettings":
+        """Require limit <= max_moment <= max_radial_moment.
+
+        Psi4 only computes moments up to ``max_radial_moment``, so higher ones
+        would otherwise be read back as zeros and fit silently.
+        """
+        if not self.limit <= self.max_moment <= self.max_radial_moment:
+            raise ValueError(
+                f"expected limit ({self.limit}) <= max_moment ({self.max_moment}) "
+                f"<= max_radial_moment ({self.max_radial_moment})"
+            )
+        return self
 
 
 class MBISGenerator(abc.ABC):
