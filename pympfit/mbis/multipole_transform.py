@@ -63,7 +63,8 @@ def cartesian_to_spherical_quadrupole(
     Takes the raw (non-traceless) Cartesian second moment ``M_ab = sum q a b``
     reported by Psi4 MBIS and returns the real regular solid harmonic
     multipoles ``Q_lm = sum q R_lm(r)`` (Stone convention), matching the
-    ``_regular_solid_harmonic`` basis the fit targets:
+    ``_regular_solid_harmonic`` basis the fit targets::
+
         Q20  = M_zz - (M_xx + M_yy) / 2
         Q21c = sqrt(3) M_xz
         Q21s = sqrt(3) M_yz
@@ -119,7 +120,8 @@ def cartesian_to_spherical_octupole(
 
     Takes the raw (non-traceless) Cartesian third moment ``M_abc = sum q a b c``
     reported by Psi4 MBIS and returns the real regular solid harmonic
-    multipoles ``Q_lm = sum q R_lm(r)`` (Stone convention):
+    multipoles ``Q_lm = sum q R_lm(r)`` (Stone convention)::
+
         Q30  = M_zzz - (3/2) (M_xxz + M_yyz)
         Q31c = sqrt(6)/4 (4 M_xzz - M_xxx - M_xyy)
         Q31s = sqrt(6)/4 (4 M_yzz - M_xxy - M_yyy)
@@ -278,7 +280,8 @@ def spherical_to_cartesian_quadrupole(
     """Convert real spherical harmonic quadrupoles to a traceless Cartesian tensor.
 
     Inverse of :func:`cartesian_to_spherical_quadrupole` on the traceless
-    subspace (the trace is not carried by the spherical harmonics):
+    subspace (the trace is not carried by the spherical harmonics)::
+
         M_zz = (2/3) Q20
         M_xx = -(1/3) Q20 + (1/sqrt(3)) Q22c
         M_yy = -(1/3) Q20 - (1/sqrt(3)) Q22c
@@ -343,7 +346,8 @@ def spherical_to_cartesian_octupole(
     """Convert real spherical harmonic octupoles to a traceless Cartesian tensor.
 
     Inverse of :func:`cartesian_to_spherical_octupole` on the traceless
-    subspace:
+    subspace::
+
         M_zzz = (2/5) Q30
         M_xzz = 4/(5 sqrt(6)) Q31c
         M_yzz = 4/(5 sqrt(6)) Q31s
