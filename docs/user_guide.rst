@@ -131,6 +131,28 @@ MBIS records persist just like GDMA records, using ``MoleculeMBISStore``:
     store = MoleculeMBISStore("mbis_data.sqlite")
     store.store(record)
 
+Constrained MBIS (cMBIS)
+------------------------
+
+cMBIS constrains the MBIS atomic charges to reproduce the molecular dipole
+exactly (Mikkelsen & Jensen, JCTC 2025, 21, 1179), where plain MBIS charges tend
+to overpolarize it. ``Psi4CMBISGenerator`` runs its own stockholder partitioning
+so the constraint can be imposed, and ``generate_cmbis_charge_parameter`` returns
+the charges directly.
+
+.. code-block:: python
+
+    from openff.toolkit import Molecule
+    from openff.recharge.utilities.molecule import extract_conformers
+    from pympfit import CMBISSettings, generate_cmbis_charge_parameter
+
+    molecule = Molecule.from_smiles("CCO")
+    molecule.generate_conformers(n_conformers=1)
+    [conformer] = extract_conformers(molecule)
+
+    settings = CMBISSettings(basis="def2-SVP", method="pbe0")
+    charges = generate_cmbis_charge_parameter(molecule, conformer, settings)
+
 Solver Options
 --------------
 
