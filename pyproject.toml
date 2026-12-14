@@ -197,4 +197,7 @@ exclude = ["pympfit/tests/"]
 [tool.pytest.ini_options]
 testpaths = ["pympfit/tests"]
 addopts = "-v --tb=short -m 'not slow'"
-markers = ["slow: marks tests as slow (deselect with '-m \"not slow\"')"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "psi4: runs Psi4 (skipped when the psi4 executable is not available)",
+]

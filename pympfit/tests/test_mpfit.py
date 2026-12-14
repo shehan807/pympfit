@@ -331,6 +331,7 @@ def _build_record_at_limit(name, smiles, from_db, limit):
     return MoleculeGDMARecord.from_molecule(mol, conf_out, mults, settings)
 
 
+@pytest.mark.psi4
 @pytest.mark.parametrize(
     "molecule_name, smiles, from_db",
     [
