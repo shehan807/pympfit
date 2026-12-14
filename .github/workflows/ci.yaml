@@ -71,7 +71,7 @@ jobs:
         shell: bash -l {0}
         run: |
           python -c "from openff.toolkit import *"
-          pytest -x -n auto --cov=pympfit pympfit/tests/ --cov-report=xml
+          pytest -x -n auto -m "slow or not slow" --cov=pympfit pympfit/tests/ --cov-report=xml
 
       - name: CodeCov
         uses: codecov/codecov-action@v5
