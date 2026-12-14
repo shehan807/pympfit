@@ -15,6 +15,7 @@ dependencies:
   - openff-toolkit-base >=0.14
   - openff-recharge >=0.5.0
   - sqlalchemy
+  - qcelemental
   - sqlite
 
   # Documentation dependencies
