@@ -21,7 +21,7 @@ settings = GDMASettings(
     method="pbe0",
     basis="def2-SVP",
     limit=4,
-    switch=4.0,
+    switch=0.0,
     radius=[
         "C", 0.53,
         "O", 0.53,
@@ -29,7 +29,7 @@ settings = GDMASettings(
     ],
     mpfit_inner_radius=6.78,
     mpfit_outer_radius=12.45,
-    mpfit_atom_radius=3.0,
+    mpfit_atom_radius=6.0,
 )
 ```
 
