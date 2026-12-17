@@ -47,7 +47,7 @@ class GDMASettings(BaseModel):
     )
 
     switch: float = Field(
-        4.0,
+        0.0,
         description=(
             "The value to switch between the older standard DMA and the new "
             "grid-based approach. Pairs of primitives whose exponents sum is above "
@@ -64,7 +64,7 @@ class GDMASettings(BaseModel):
         12.45, description="Outer radius (r2) for MPFIT integration in Bohr."
     )
     mpfit_atom_radius: float = Field(
-        3.0,
+        6.0,
         description=(
             "Default atomic radius (rvdw) for determining which atoms to include "
             "in MPFIT calculations in Bohr."

@@ -107,7 +107,7 @@ class TestPsi4GDMAGenerator:
                     "  gdma_limit    4",
                     "  gdma_multipole_units AU",
                     "  gdma_radius   ['C', 0.53, 'N', 0.53, 'H', 0.53]",
-                    "  gdma_switch   4.0",
+                    "  gdma_switch   0.0",
                     "  ",
                 ],
                 "pbe0",

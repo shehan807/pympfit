@@ -18,7 +18,7 @@ distributed multipole analysis.
         method="hf",              # QM method (hf, pbe0, mp2, etc.)
         limit=2,                  # Max multipole rank (2 = up to quadrupole)
         radius=["C", 0.65, "N", 0.55, "H", 0.30],  # per-element DMA radius overrides (Angstrom)
-        switch=4.0,               # Switching function parameter
+        switch=0.0,               # Switching function parameter
     )
 
 Working with Multiple Conformers

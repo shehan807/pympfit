@@ -27,6 +27,7 @@ def sto3g_gdma_settings() -> GDMASettings:
         basis="sto-3g",
         switch=0.0,
         radius=["C", 0.53, "O", 0.53, "N", 0.53, "H", 0.53, "F", 0.53],
+        mpfit_atom_radius=3.0,
     )
 
 
