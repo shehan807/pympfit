@@ -52,9 +52,6 @@ The framework currently supports:
   - Directly by interfacing with the `Psi4 <https://psicode.org/>`_ /
     `GDMA <https://github.com/psi4/gdma>`_ quantum chemical code, or with Psi4's
     native MBIS partitioning
-  - From wavefunctions stored within a
-    `QCFractal <https://github.com/MolSSI/QCFractal>`_ instance, including the
-    `QCArchive <https://qcarchive.molssi.org/>`_
 
 * **Flexible, Bayesian virtual site fitting** powered by
   `Pyro <https://pyro.ai/>`_ with planned support for

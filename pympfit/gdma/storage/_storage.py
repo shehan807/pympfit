@@ -205,7 +205,7 @@ class MoleculeGDMAStore:
         ----------
         general_provenance
             A dictionary storing provenance about the store such as the author,
-            which QCArchive data set it was generated from, when it was generated
+            which data set it was generated from, when it was generated
             etc.
         software_provenance
             A dictionary storing the provenance of the software and packages used

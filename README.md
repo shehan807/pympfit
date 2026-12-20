@@ -17,7 +17,7 @@
 PyMPFIT is a free, open-source software for performing partial atomic charge fitting to distributed multipoles. The multipoles can come from either the Gaussian distributed multipole analysis (GDMA) or minimal basis iterative stockholder (MBIS) partitioning. Features include:
 
 * Built on open-source libraries: [OpenFF Recharge](https://github.com/openforcefield/openff-recharge), [OpenFF Toolkit](https://github.com/openforcefield/openff-toolkit), and [NumPy](https://numpy.org/)
-* Direct interface to [Psi4](https://psicode.org/) for both [GDMA](https://github.com/psi4/gdma) and native MBIS multipoles, and from wavefunctions stored within [QCFractal](https://github.com/MolSSI/QCFractal) (i.e., [QCArchive](https://qcarchive.molssi.org/))
+* Direct interface to [Psi4](https://psicode.org/) for both [GDMA](https://github.com/psi4/gdma) and native MBIS multipoles
 * Constrained MBIS (cMBIS) charges that reproduce the molecular dipole exactly
 * Generating multipole moments for multi-conformer molecules
 * An SQLite database backend for efficient high-throughput scaling
