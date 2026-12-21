@@ -90,7 +90,7 @@ Output:
 
 ```
 MPFIT SMILES         : [C:1]([C:2]([O:3][H:9])([H:7])[H:8])([H:4])([H:5])[H:6]
-MPFIT CHARGES        : [ 0.3423  0.6075 -0.6408 -0.1108 -0.1225 -0.1137 -0.1285 -0.1539  0.3204]
+MPFIT CHARGES        : [ 0.0744  0.4023 -0.6312 -0.0257 -0.0383 -0.0394 -0.0287 -0.0817  0.3684]
 ```
 
 See [`examples/tutorials/quickstart.py`](examples/tutorials/quickstart.py) for more.

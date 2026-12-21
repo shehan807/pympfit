@@ -1,5 +1,7 @@
 import abc
 import os
+import re
+import warnings
 from typing import TYPE_CHECKING, Literal
 
 from openff.units import Quantity, unit
@@ -7,6 +9,17 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 if TYPE_CHECKING:
     from openff.toolkit import Molecule
+
+# Basis-set names with diffuse functions: Dunning augmented/calendar sets (aug-, d-aug-,
+# jun-, ...), Pople "+" sets, and Karlsruhe "D" sets (def2-SVPD, def2-TZVPPD, ...).
+_DIFFUSE_BASIS = re.compile(
+    r"(^|-)(d-|t-)?(aug|jun|jul|may|apr)-|\+|^def2-\w*d$", re.IGNORECASE
+)
+
+
+def _is_diffuse_basis(basis: str) -> bool:
+    """Whether a basis-set name denotes a set with diffuse functions."""
+    return bool(_DIFFUSE_BASIS.search(basis.strip()))
 
 
 class GDMASettings(BaseModel):
@@ -46,13 +59,16 @@ class GDMASettings(BaseModel):
         ),
     )
 
-    switch: float = Field(
-        4.0,
+    switch: float | None = Field(
+        None,
         description=(
             "The value to switch between the older standard DMA and the new "
             "grid-based approach. Pairs of primitives whose exponents sum is above "
             "this value will be treated using standard DMA. Set to 0 to force all "
-            "pairs to be treated with standard DMA."
+            "pairs to be treated with standard DMA. The default (None) chooses from "
+            "the basis set: 0.0 for basis sets without diffuse functions (e.g. "
+            "def2-SVP), and 4.0 for augmented or diffuse ones (e.g. aug-cc-pVDZ, "
+            "6-31+G*), where standard DMA gives unstable multipoles."
         ),
     )
 
@@ -64,7 +80,7 @@ class GDMASettings(BaseModel):
         12.45, description="Outer radius (r2) for MPFIT integration in Bohr."
     )
     mpfit_atom_radius: float = Field(
-        3.0,
+        6.0,
         description=(
             "Default atomic radius (rvdw) for determining which atoms to include "
             "in MPFIT calculations in Bohr."
@@ -90,6 +106,26 @@ class GDMASettings(BaseModel):
                     f"radius[{i}] should be a radius value (number), got {item!r}"
                 )
         return value
+
+    @model_validator(mode="after")
+    def _resolve_switch(self) -> "GDMASettings":
+        """Choose ``switch`` from the basis set unless it was set explicitly.
+
+        Standard (analytic) DMA assigns each overlap density to the nearest site,
+        which is reliable for compact basis functions but unstable for diffuse ones;
+        GDMA's grid-based partitioning (``switch=4``) handles diffuse pairs instead.
+        """
+        diffuse = _is_diffuse_basis(self.basis)
+        if self.switch is None:
+            self.switch = 4.0 if diffuse else 0.0
+        elif self.switch == 0.0 and diffuse:
+            warnings.warn(
+                f"switch=0 with the diffuse basis set {self.basis!r}: standard DMA is "
+                "unstable with diffuse functions and can give unphysical multipoles "
+                "and charges; switch=4 is recommended.",
+                stacklevel=2,
+            )
+        return self
 
     @model_validator(mode="after")
     def _validate_mpfit_radii(self) -> "GDMASettings":

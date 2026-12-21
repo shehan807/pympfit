@@ -107,7 +107,7 @@ class TestPsi4GDMAGenerator:
                     "  gdma_limit    4",
                     "  gdma_multipole_units AU",
                     "  gdma_radius   ['C', 0.53, 'N', 0.53, 'H', 0.53]",
-                    "  gdma_switch   4.0",
+                    "  gdma_switch   0.0",
                     "  ",
                 ],
                 "pbe0",
@@ -312,6 +312,41 @@ class TestGDMASettingsValidation:
 
         with pytest.raises(ValidationError):
             GDMASettings(radius=bad_radius)
+
+    @pytest.mark.parametrize(
+        "basis, expected_switch",
+        [
+            ("def2-SVP", 0.0),
+            ("def2-TZVPP", 0.0),
+            ("cc-pVDZ", 0.0),
+            ("6-31G*", 0.0),
+            ("aug-cc-pVDZ", 4.0),
+            ("jun-cc-pVTZ", 4.0),
+            ("d-aug-cc-pVDZ", 4.0),
+            ("6-31+G*", 4.0),
+            ("6-311++G**", 4.0),
+            ("def2-SVPD", 4.0),
+            ("def2-TZVPPD", 4.0),
+        ],
+    )
+    def test_default_switch_follows_basis(self, basis, expected_switch):
+        """Standard DMA (switch=0) only for basis sets without diffuse functions."""
+        from pympfit import GDMASettings
+
+        assert GDMASettings(basis=basis).switch == expected_switch
+
+    def test_explicit_switch_is_kept(self):
+        from pympfit import GDMASettings
+
+        assert GDMASettings(basis="def2-SVP", switch=4.0).switch == 4.0
+        assert GDMASettings(basis="aug-cc-pVDZ", switch=2.0).switch == 2.0
+
+    def test_switch_zero_with_diffuse_basis_warns(self):
+        from pympfit import GDMASettings
+
+        with pytest.warns(UserWarning, match="diffuse"):
+            settings = GDMASettings(basis="aug-cc-pVDZ", switch=0.0)
+        assert settings.switch == 0.0
 
     def test_inner_must_be_less_than_outer(self):
         from pydantic import ValidationError
