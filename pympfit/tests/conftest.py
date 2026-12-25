@@ -1,3 +1,5 @@
+import shutil
+
 import numpy as np
 import pytest
 from openff.toolkit import Molecule
@@ -5,6 +7,18 @@ from openff.units import unit
 
 from pympfit import GDMASettings, MoleculeGDMARecord
 from pympfit.gdma.psi4 import Psi4GDMAGenerator
+
+HAS_PSI4 = shutil.which("psi4") is not None
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip tests marked ``psi4`` when the Psi4 executable is not available."""
+    if HAS_PSI4:
+        return
+    skip = pytest.mark.skip(reason="requires the psi4 executable")
+    for item in items:
+        if "psi4" in item.keywords:
+            item.add_marker(skip)
 
 
 @pytest.fixture
@@ -33,6 +47,8 @@ def sto3g_gdma_settings() -> GDMASettings:
 @pytest.fixture
 def meoh_gdma_sto3g(sto3g_gdma_settings) -> MoleculeGDMARecord:
     """Generate GDMA data for methanol using STO-3G basis."""
+    if not HAS_PSI4:
+        pytest.skip("requires the psi4 executable")
     gdma_settings = sto3g_gdma_settings
 
     mol = Molecule.from_mapped_smiles("[C:1]([O:2][H:6])([H:3])([H:4])[H:5]")

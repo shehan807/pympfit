@@ -26,6 +26,7 @@ GDMA_DIR = Path(__file__).parent / "data" / "gdma"
 BOHR_TO_ANGSTROM = unit.convert(1.0, unit.bohr, unit.angstrom)
 
 
+@pytest.mark.psi4
 @pytest.mark.parametrize(
     "record_class, generator, solver",
     [
@@ -239,6 +240,7 @@ def test_pympfit_multi(molecule_names, smiles_list, solver):
             ), f"label {lbl}: charges {qs} not equal"
 
 
+@pytest.mark.psi4
 @pytest.mark.parametrize(
     "molecule_name, smiles, vsite_smirks, vsite_kwargs, match_type",
     [
