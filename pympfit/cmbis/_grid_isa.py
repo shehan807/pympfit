@@ -15,10 +15,47 @@ recovers plain MBIS. All quantities are in atomic units (Bohr).
 import numpy as np
 from numpy.typing import NDArray
 
+# Electrons filling each successive principal shell (2 n^2): the aufbau caps used to
+# split the pro-atom populations when there are more than two shells.
+_SHELL_CAPS = (2, 8, 18, 32, 50)
+
 
 def _shell_count(atomic_number: float) -> int:
-    """Return the number of MBIS shells for an element (1 for H/He, else 2)."""
-    return 1 if atomic_number <= 2 else 2
+    """Return the number of MBIS shells for an element: one per occupied period.
+
+    H/He use 1 shell and period-2 atoms (Li-Ne) 2; third-row atoms (Na-Ar,
+    including P/S/Cl) use 3, fourth-row atoms (K-Kr, including Br) 4, and so on,
+    so a third-row valence shell is not merged with its neon-like core.
+    """
+    z = float(atomic_number)
+    for n, z_max in enumerate((2, 10, 18, 36, 54, 86), start=1):
+        if z <= z_max:
+            return n
+    return 7
+
+
+def _init_shells(atomic_number: float) -> tuple[list[float], list[float]]:
+    """Return the initial pro-atom shell populations and widths for one atom.
+
+    Core shells take their aufbau fill (2 n^2 electrons) and the outermost shell
+    the remainder; widths are spaced geometrically from a tight core (0.5/Z) to a
+    diffuse valence (1/sqrt(Z)). One shell gives [Z], [0.5] and two shells give
+    [2, Z-2], [0.5/Z, 1/sqrt(Z)] (Verstraelen et al.).
+    """
+    z = float(atomic_number)
+    m = _shell_count(z)
+    if m == 1:
+        return [z], [0.5]
+    populations: list[float] = []
+    remaining = z
+    for i in range(m):
+        cap = _SHELL_CAPS[i] if i < len(_SHELL_CAPS) else remaining
+        pop = remaining if i == m - 1 else float(min(cap, remaining))
+        populations.append(pop)
+        remaining -= pop
+    s_core, s_valence = 0.5 / z, 1.0 / np.sqrt(z)
+    widths = [s_core * (s_valence / s_core) ** (i / (m - 1)) for i in range(m)]
+    return populations, widths
 
 
 class GridMBIS:
@@ -59,16 +96,13 @@ class GridMBIS:
         )
         self._d = np.linalg.norm(self.points[None, :, :] - self.R[:, None, :], axis=-1)
 
-        # Initial shell populations N and widths s (Verstraelen et al.).
+        # Initial shell populations N and widths s, one group per atom.
         populations: list[float] = []
         widths: list[float] = []
         for z in self.Z:
-            if _shell_count(z) == 1:
-                populations.append(float(z))
-                widths.append(0.5)
-            else:
-                populations += [2.0, float(z - 2)]
-                widths += [0.5 / z, 1.0 / np.sqrt(z)]
+            atom_pop, atom_widths = _init_shells(z)
+            populations += atom_pop
+            widths += atom_widths
         self._N = np.array(populations)
         self._s = np.array(widths)
 
