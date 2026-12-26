@@ -45,6 +45,26 @@ def test_dipole_constraint_solver_reproduces_dipole():
     assert np.abs(residual).max() < 1e-7
 
 
+@pytest.mark.parametrize(
+    ("atomic_number", "populations"),
+    [
+        (1, [1.0]),
+        (8, [2.0, 6.0]),
+        (16, [2.0, 8.0, 6.0]),
+        (35, [2.0, 8.0, 18.0, 7.0]),
+    ],
+)
+def test_pro_atom_has_one_shell_per_period(atomic_number, populations):
+    """Pro-atoms get one shell per occupied period, seeded by aufbau fill."""
+    from pympfit.cmbis._grid_isa import _init_shells, _shell_count
+
+    atom_populations, atom_widths = _init_shells(atomic_number)
+
+    assert _shell_count(atomic_number) == len(populations)
+    assert atom_populations == populations
+    assert np.all(np.diff(atom_widths) > 0) or len(atom_widths) == 1
+
+
 @pytest.fixture(scope="module")
 def water_grid():
     """Water density on a Psi4 grid plus Psi4's own MBIS charges (computed once)."""
